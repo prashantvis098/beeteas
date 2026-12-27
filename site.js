@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const menu={
   "Pizzas": [
-    ["Margherita",[129,209,339],"Mozzarella and tomato sauce"],
+    ["Margherita",[129,209,339],"Mozzarella and pizza sauce"],
     ["Corn O Love",[159,239,379],"Onion, capsicum, sweet corn"],
     ["Sour N Cheesy",[149,229,369],"Olive, capsicum, jalapeño"],
     ["Fresh Veggie Delight",[139,219,359],"Onion, capsicum, tomato"],
@@ -355,6 +355,42 @@ function billAmounts(paise){
  const tax=Math.round(paise*5/100);
  return {subtotal:billMoney(paise),gst:billMoney(tax),total:billMoney(paise+tax)};
 }
+const delivery=$('#delivery'),customerName=$('#customer-name'),customerAddress=$('#customer-address');
+const deliveryFields=[[customerName,$('#name-error')],[customerAddress,$('#address-error')]];
+let orderSummary='';
+function showFieldError(field,error,invalid){
+ error.hidden=!invalid;
+ if(invalid){
+  field.setAttribute('aria-invalid','true');
+  field.setAttribute('aria-describedby',error.id);
+ }else{
+  field.removeAttribute('aria-invalid');
+  field.removeAttribute('aria-describedby');
+ }
+}
+for(const [field,error] of deliveryFields){
+ field.addEventListener('input',()=>showFieldError(field,error,false));
+}
+// Keep personal details in this tab only. Build the WhatsApp draft on submit.
+delivery.noValidate=true;
+delivery.addEventListener('submit',event=>{
+ const details=[];
+ let firstInvalid;
+ for(const [field,error] of deliveryFields){
+  const value=field.value.trim().replace(/\s+/g,' ');
+  const invalid=field.required&&!value;
+  showFieldError(field,error,invalid);
+  if(invalid&&!firstInvalid)firstInvalid=field;
+  if(value)details.push((field===customerName?'Name: ':'Delivery address: ')+value);
+ }
+ if(firstInvalid){
+  event.preventDefault();
+  firstInvalid.focus();
+  firstInvalid.scrollIntoView({block:'nearest'});
+  return;
+ }
+ $('#order-message').value=[orderSummary,...details].join('\n');
+});
 function renderCart(){
  let paise=0,count=0,pending=false;
  const lines=$('#lines'),message=['Hi Bee Tea’s Cafe! I’d like to order:'];
@@ -404,7 +440,16 @@ function renderCart(){
   if(pending)message.push('Please confirm the unpriced items and the final bill including 5% GST.');
   message.push('Please confirm availability and any delivery charges.');
  }else message[0]='Hi Bee Tea’s Cafe! I’d like to place an order. Could you help me?';
- $('.whatsapp').href='https://wa.me/918960703522?text='+encodeURIComponent(message.join('\n'));
+ orderSummary=message.join('\n')+'\n';
+ $('#order-message').value='';
+ for(const [field,error] of deliveryFields){
+  field.required=!!count;
+  if(!count){
+   field.value='';
+   showFieldError(field,error,false);
+  }
+ }
+ delivery.classList.toggle('enquiry',!count);
  $$('[data-order] span').forEach(s=>s.textContent=count?'Order ('+count+')':'Order now');
 }
 function showOrder(){renderCart();openDialog(false)}

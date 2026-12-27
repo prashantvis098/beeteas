@@ -51,11 +51,11 @@
       <div class="layers" aria-hidden="true">
         <div class="recipe">
           <h2>Layer by <em>layer.</em></h2>
-          <p>A soft pizza base, tomato sauce and grated mozzarella.</p>
+          <p>A soft pizza base, pizza sauce and grated mozzarella.</p>
         </div>
         <div class="notes">
-          <div class="note">Soft pizza base</div><div class="note">Tomato sauce</div>
-          <div class="note">Mozzarella</div><div class="note">Thin rim</div>
+          <div class="note">Soft pizza base</div><div class="note">Pizza sauce</div>
+          <div class="note">Mozzarella</div><div class="note">Screen-baked</div>
         </div>
       </div>
       <div class="warmup" aria-hidden="true">
@@ -77,7 +77,7 @@
       <div class="dark">
         <div class="oven-copy" inert>
           <h2>Fresh from the <em>oven.</em></h2>
-          <p>Melted mozzarella and a thin golden rim.</p>
+          <p>Screen-baked with melted mozzarella.</p>
           <button type="button" class="btn" data-pizza aria-haspopup="dialog"><svg aria-hidden="true"><use href="#bag"/></svg>Order Margherita</button>
         </div>
       </div>
@@ -212,9 +212,22 @@
       <p id="unpriced" hidden>The cafe will confirm prices for MRP or unlisted items and the final bill.</p>
     </div>
     <button type="button" id="browse">Browse the menu</button>
-    <a class="btn whatsapp" href="https://wa.me/918960703522" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>
+    <form id="delivery" action="https://wa.me/918960703522" method="get" target="_blank" rel="noopener noreferrer">
+      <div class="customer-field">
+        <label for="customer-name">Your name</label>
+        <input id="customer-name" type="text" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Full name" enterkeyhint="next" required>
+        <small id="name-error" hidden>Enter your name.</small>
+      </div>
+      <div class="customer-field">
+        <label for="customer-address">Delivery address</label>
+        <textarea id="customer-address" autocomplete="shipping street-address" rows="2" maxlength="360" placeholder="House or flat number, street, area and landmark" required></textarea>
+        <small id="address-error" hidden>Enter your delivery address.</small>
+      </div>
+      <input id="order-message" type="hidden" name="text">
+      <button type="submit" class="btn whatsapp">Order on WhatsApp</button>
+    </form>
     <a class="call-cafe" href="tel:+918960703522"><svg><use href="#phone"/></svg>Call +91 89607 03522</a>
-    <p class="hint">Send your order on WhatsApp or call the cafe to confirm availability, delivery and the final amount.</p>
+    <p class="hint">Review your details in WhatsApp before sending. The cafe will confirm availability and delivery charges.</p>
     <div class="other-apps"><span>Order separately on</span><a class="zomato" href="https://zomato.onelink.me/xqzv/nvdo1qrw" target="_blank" rel="noopener noreferrer">Zomato</a><a class="swiggy" href="https://www.swiggy.com/city/kanpur/bee-teas-cafe-panki-rest639664" target="_blank" rel="noopener noreferrer">Swiggy</a></div>
   </div>
 </dialog>

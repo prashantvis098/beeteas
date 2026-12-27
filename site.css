@@ -400,7 +400,22 @@ dialog .btn,.call-cafe{width:100%;font-size:1.03rem}
  .choice-foot small{margin-top:2px}
  #confirm{min-height:43px}
 }
-#browse{padding:12px 0 20px}
+#browse{padding:12px 0 17px}
+#delivery{display:grid;gap:14px;margin:0}
+.customer-field{display:grid;gap:6px;min-width:0}
+.customer-field label{font-weight:700;line-height:1.35;font-size:.96rem}
+#delivery.enquiry label:after{content:" (optional)";font-weight:400;color:#6f5d49;font-size:.875rem}
+.customer-field input,.customer-field textarea{appearance:none;font:400 16px/1.42 DM,Arial,sans-serif;color:var(--ink);padding:11px 13px;border:1px solid #cdbfa9;background:#fffdf8;border-radius:12px;box-sizing:border-box;width:100%;min-width:0;scroll-margin:16px}
+.customer-field textarea{resize:vertical;min-height:72px;max-height:165px}
+.customer-field ::placeholder{color:#776a5b;opacity:1}
+.customer-field :is(input,textarea):focus{outline:2px solid var(--honey);outline-offset:1px;border-color:#b96b15}
+.customer-field [aria-invalid=true]{border-color:#a52d17}
+.customer-field small{color:#95280e;font-size:.875rem}
+#delivery .whatsapp{margin-top:4px}
+@media(max-width:540px){
+ #delivery{gap:12px}
+ .customer-field{gap:5px}
+}
 .whatsapp{background:#176041;color:white}
 .whatsapp:hover{background:#0d4730;color:white}
 .call-cafe{justify-content:center;gap:8px;margin-top:10px;min-height:46px;font-weight:700}
