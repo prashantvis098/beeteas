@@ -232,6 +232,13 @@ function filterMenu(reset=true){
   if(query.value.trim()||category.value==='All categories')label.append(make('small',d.cat,'type'));
   const price=make('div',d.prices.map(money).join(' / '),'price');
   if(variants(d)[0])price.append(make('small',variants(d).join(' / ')));
+  if(d.cat==='Pizzas'){
+   const customise=make('button','Customise +','customise');
+   customise.setAttribute('aria-label','Customise '+d.name);
+   customise.setAttribute('aria-haspopup','dialog');
+   customise.onclick=()=>choose(d);
+   label.append(customise);
+  }
   add.setAttribute('aria-label','Add '+d.name+' to order');add.setAttribute('aria-haspopup','dialog');
   add.onclick=()=>choose(d);
   li.append(label,price,add);return li;
@@ -247,75 +254,164 @@ category.onchange=()=>{query.value='';filterMenu()};
 query.oninput=()=>{category.value=query.value?'All categories':'Pizzas';filterMenu()};
 more.onclick=()=>{limit=more.textContent==='Show fewer'?6:limit+8;filterMenu(false)};
 filterMenu();
+// All pizza options use the same rates as the printed cafe menu.
+const pizzaSizes=['Regular · 7 inches','Medium · 10 inches','Large · 12 inches'];
+const rateCard=new Map(menu['Pizza packs & extras']);
+const toppings=['Corn','Onion','Capsicum','Tomato','Olive','Sweet Corn','Red Paprika','Paneer','Mushroom','Green Chilli','Jalapeño'];
+const pizzaExtras=['Extra Cheese','Extra Dip',...toppings].map(name=>{
+ const rate=name==='Paneer'?'Extra Topping (Paneer)':toppings.includes(name)?'Extra Topping':name;
+ return {name,prices:rateCard.get(rate)};
+});
+const addonRate=(addon,size)=>addon.prices.length===1?addon.prices[0]:addon.prices[size];
+const extraLabels=extras=>extras.map(e=>e.name+' '+money(e.amount)).join(', ');
+let editing=null;
 function openDialog(picking){
  cancel();expand(false);
  $('#choose').hidden=!picking;$('#basket').hidden=picking;
+ $('#dish').hidden=!picking;$('#basket-title').hidden=picking;
+ dialog.classList.toggle('picking',picking);
+ dialog.classList.toggle('pizza',picking&&selected.cat==='Pizzas');
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
+ $('.choice-scroll').scrollTop=0;
+ $('#basket').scrollTop=0;
  $('#dismiss').focus({preventScroll:true});
+}
+function buildAddons(){
+ const boxes=[];
+ for(const [id,title,options] of [['extras','Extras',pizzaExtras.slice(0,2)],['toppings','Extra toppings',pizzaExtras.slice(2)]]){
+  const section=$('#'+id);
+  const legend=make('legend',title);
+  legend.append(make('span',id==='toppings'?'Up to '+options.length:'Optional','option-note'));
+  section.append(legend);
+  for(const addon of options){
+   const row=make('label',''),check=document.createElement('input'),cost=make('b','');
+   check.type='checkbox';check.value=addon.name;check.onchange=updateChoice;
+   const icon=make('i','','veg-mark');icon.setAttribute('aria-hidden','true');
+   row.append(icon,make('span',addon.name),cost,check);
+   section.append(row);
+   boxes.push({addon,check,cost});
+  }
+ }
+ return boxes;
+}
+const addonBoxes=buildAddons();
+function currentChoice(){
+ const extras=[];
+ let price=selected.prices[option];
+ if(selected.cat==='Pizzas'){
+  for(const {addon,check,cost} of addonBoxes){
+   const amount=addonRate(addon,option);
+   cost.textContent='+'+money(amount);
+   if(check.checked){extras.push({name:addon.name,amount});price+=amount}
+  }
+ }
+ return {price,extras};
 }
 function updateChoice(){
  $('#qty').textContent=quantity;$('#less').disabled=quantity===1;$('#plus').disabled=quantity>=99;
- const price=selected.prices[option];
- $('#confirm').textContent='Add to order'+(typeof price==='number'?' · '+money(price*quantity):'');
+ const {price}=currentChoice();
+ $('#confirm').textContent=(editing?'Update order':'Add to order')+(typeof price==='number'?' · '+money(price*quantity):'');
 }
-function choose(d){
- selected=d;quantity=1;option=0;
- $('#dish').textContent=d.name;
- $('#detail').textContent=[d.cat,d.description].filter(Boolean).join(' · ');
+function choose(d,key=null){
+ const saved=cart.get(key);
+ selected=d;quantity=saved?.count??1;option=saved?.option??0;editing=key;
+ const pizza=d.cat==='Pizzas';
+ $('#dish').textContent=d.name+(pizza&&!/pizza$/i.test(d.name)?' Pizza':'');
+ $('#detail').textContent=d.description||(d.prices.length===1?money(d.prices[0]):'');
+ $('#detail').hidden=!$('#detail').textContent;
  const box=$('#variants');
- box.replaceChildren(make('legend',d.cat==='Momos'?'Choose preparation':d.cat==='Mocktails'?'Choose a price':'Choose a size'));
+ const legend=make('legend',d.cat==='Momos'?'Preparation':d.cat==='Mocktails'?'Price':'Size');
+ legend.append(make('span','Required','option-note required'));
+ box.replaceChildren(legend);
  box.hidden=d.prices.length<2;
  d.prices.forEach((price,i)=>{
   const lab=make('label',''),radio=document.createElement('input');
-  radio.type='radio';radio.name='variant';radio.value=String(i);radio.checked=i===0;
+  radio.type='radio';radio.name='variant';radio.value=String(i);radio.checked=i===option;
+  radio.required=true;
   radio.onchange=()=>{option=i;updateChoice()};
-  lab.append(radio,make('span',variants(d)[i]||d.name),make('b',money(price)));box.append(lab);
+  lab.append(make('span',pizza?pizzaSizes[i]:variants(d)[i]||d.name),make('b',money(price)),radio);box.append(lab);
  });
+ $('#pizza-options').hidden=!pizza;
+ for(const {addon,check} of addonBoxes)check.checked=!!saved?.extras.some(e=>e.name===addon.name);
  updateChoice();openDialog(true);
 }
-$('#plus').onclick=()=>{quantity=Math.min(quantity+1,99);updateChoice()};
+$('#plus').onclick=()=>{if(quantity<99)quantity++;updateChoice()};
 $('#less').onclick=()=>{quantity=Math.max(quantity-1,1);updateChoice()};
 $('#confirm').onclick=()=>{
- const key=[selected.cat,selected.name,option].join('|');
- const current=cart.get(key);
- const suffix=variants(selected)[option]||(['Mocktails','Shakes','Soup'].includes(selected.cat)?selected.cat:'');
+ const {price,extras}=currentChoice();
+ const key=JSON.stringify([selected.cat,selected.name,option,extras.map(e=>e.name)]);
+ const suffix=selected.cat==='Pizzas'?pizzaSizes[option]:variants(selected)[option]||(['Mocktails','Shakes','Soup'].includes(selected.cat)?selected.cat:'');
  const title=selected.name+(suffix?' ('+suffix+')':'');
- cart.set(key,{title,price:selected.prices[option],count:(current?.count||0)+quantity});
+ const count=quantity+(editing===key?0:(cart.get(key)?.count??0));
+ if(editing&&editing!==key)cart.delete(editing);
+ cart.set(key,{dish:selected,title,price,extras,count,option});
+ editing=null;
  showOrder();
 };
+// Calculate GST once on the complete priced subtotal, in integer paise.
+const billMoney=paise=>'₹'+(paise/100).toFixed(2);
+function billAmounts(paise){
+ const tax=Math.round(paise*5/100);
+ return {subtotal:billMoney(paise),gst:billMoney(tax),total:billMoney(paise+tax)};
+}
 function renderCart(){
- let amount=0,count=0,pending=false;
+ let paise=0,count=0,pending=false;
  const lines=$('#lines'),message=['Hi Bee Tea’s Cafe! I’d like to order:'];
  lines.replaceChildren();
  for(const [key,item] of cart){
-  const {price,title,count:n}=item;
+  const {price,title,count:n,extras,dish}=item;
   count+=n;
-  if(typeof price==='number')amount+=n*price;else pending=true;
+  if(typeof price==='number')paise+=n*Math.round(price*100);else pending=true;
   const subtotal=typeof price==='number'?money(price*n):price==='Ask'?'Confirm price':price;
   message.push(n+' × '+title+' — '+subtotal);
-  const line=make('div','','cart-line'),label=make('div',title),ctrl=make('div','','counter');
-  label.append(make('small',subtotal));
+  const line=make('div','','cart-line'),label=make('div',title,'cart-label'),ctrl=make('div','','counter');
+  if(extras.length){
+   const additions='Per pizza: '+extraLabels(extras);
+   label.append(make('small',additions,'cart-extras'));
+   message.push('  + '+additions);
+  }
+  const linePrice=make('div','','line-price');
+  linePrice.append(make('b',subtotal));
+  if(dish.cat==='Pizzas'){
+   const edit=make('button','Edit','edit-pizza');
+   edit.setAttribute('aria-label','Edit '+title+(extras.length?', '+extras.map(e=>e.name).join(', '):''));
+   edit.onclick=()=>choose(dish,key);
+   linePrice.append(edit);
+  }
+  label.append(linePrice);
   for(const sign of [-1,1]){
    const button=make('button',sign===1?'+':'−');
-   button.setAttribute('aria-label',(sign===1?'Add one ':'Remove one ')+title);
+   button.setAttribute('aria-label',(sign===1?'Add one ':'Remove one ')+title+(extras.length?', '+extras.map(e=>e.name).join(', '):''));
    button.onclick=()=>{item.count+=sign;if(!item.count)cart.delete(key);renderCart()};
    if(sign===1)ctrl.append(make('b',n));ctrl.append(button);
   }
   line.append(label,ctrl);lines.append(line);
  }
- const subtotal=money(amount)+(pending?' + unpriced items':'');
- $('.estimate').hidden=!count;$('#total').textContent=subtotal;
+ const bill=billAmounts(paise);
+ const subtotalLabel=pending?'Priced items':'Subtotal';
+ const totalLabel=pending?'Total for priced items':'Total';
+ $('#bill').hidden=!count;
+ $('#subtotal-label').textContent=subtotalLabel;
+ $('#total-label').textContent=totalLabel;
+ $('#unpriced').hidden=!pending;
+ $('#subtotal').textContent=pending&&!paise?'To confirm':bill.subtotal;
+ $('#gst').textContent=pending&&!paise?'To confirm':bill.gst;
+ $('#total').textContent=pending&&!paise?'To confirm':bill.total;
  $('#browse').textContent=count?'Add more dishes':'Browse the menu';
- if(count)message.push('Menu subtotal '+subtotal+'.','Please confirm availability, delivery charges and the final total.');
- else message[0]='Hi Bee Tea’s Cafe! I’d like to place an order. Could you help me?';
+ if(count){
+  if(paise)message.push('',subtotalLabel+': '+bill.subtotal,'GST (5%): '+bill.gst,totalLabel+': '+bill.total);
+  if(pending)message.push('Please confirm the unpriced items and the final bill including 5% GST.');
+  message.push('Please confirm availability and any delivery charges.');
+ }else message[0]='Hi Bee Tea’s Cafe! I’d like to place an order. Could you help me?';
  $('.whatsapp').href='https://wa.me/918960703522?text='+encodeURIComponent(message.join('\n'));
  $$('[data-order] span').forEach(s=>s.textContent=count?'Order ('+count+')':'Order now');
 }
 function showOrder(){renderCart();openDialog(false)}
 $$('[data-order]').forEach(b=>b.onclick=showOrder);
 $$('[data-pizza]').forEach(b=>b.onclick=()=>choose(entries[0]));
-$('#dismiss').onclick=()=>dialog.close();
+$('#dismiss').onclick=()=>{if(editing){editing=null;showOrder()}else dialog.close()};
+dialog.addEventListener('close',()=>{editing=null});
 dialog.onclick=e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()};
 $('#browse').onclick=()=>{dialog.close();go($('#menu').offsetTop-navH+1)};
 renderCart();

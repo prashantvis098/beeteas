@@ -116,7 +116,7 @@
       <div class="list-head"><span id="summary" role="status"></span><a href="assets/Bee-Teas-Menu.pdf" download="Bee-Teas-Menu.pdf">Download menu (PDF)</a></div>
       <ul class="items" aria-label="Menu items"></ul>
       <button type="button" id="more">Show more</button>
-      <p class="hint">Cafe prices. Delivery apps may charge different prices and fees.</p>
+      <p class="hint">5% GST is added to the bill. Delivery apps may charge different prices and fees.</p>
       <div class="menu-actions"><button class="btn start-order" data-order type="button"><svg aria-hidden="true"><use href="#bag"/></svg><span>Order now</span></button>
       <a class="phone" href="tel:+918960703522"><svg><use href="#phone"/></svg>Call to order</a></div>
     </div>
@@ -182,16 +182,35 @@
 </main>
 <footer><div class="wrap"><a class="identity" href="#home" aria-label="Bee Tea’s Cafe home"><img src="assets/bee-teas.jpg" width="225" height="225" alt="Bee Tea’s Cafe"></a><span>Design concept by <a class="agency" href="https://www.upfigure.in/" target="_blank" rel="noopener noreferrer">UPFIGURE</a>. Food visuals are illustrative.</span><a href="#home">Back to top</a></div></footer>
 <dialog id="order" aria-labelledby="order-title">
-  <div class="order-head"><h2 id="order-title">Your <em>order.</em></h2><button type="button" id="dismiss" aria-label="Close order">×</button></div>
+  <div class="order-head">
+    <h2 id="order-title"><span id="dish" hidden></span><span id="basket-title">Your <em>order.</em></span></h2>
+    <button type="button" id="dismiss" aria-label="Close order">×</button>
+  </div>
   <div id="choose" hidden>
-    <h3 id="dish"></h3><p id="detail"></p>
-    <fieldset id="variants"><legend>Choose an option</legend></fieldset>
-    <div class="quantity"><span>Quantity</span><div class="counter"><button type="button" id="less" aria-label="Decrease quantity">−</button><b id="qty">1</b><button type="button" id="plus" aria-label="Increase quantity">+</button></div></div>
-    <button type="button" class="btn" id="confirm">Add to order</button>
+    <div class="choice-scroll" tabindex="0" role="region" aria-label="Customise your order">
+      <p id="detail"></p>
+      <fieldset id="variants" class="options"></fieldset>
+      <div id="pizza-options" hidden>
+        <fieldset id="extras" class="options"></fieldset>
+        <fieldset id="toppings" class="options"></fieldset>
+      </div>
+    </div>
+    <div class="choice-foot">
+      <div class="quantity">
+        <div class="counter" role="group" aria-label="Quantity"><button type="button" id="less" aria-label="Decrease quantity">−</button><b id="qty">1</b><button type="button" id="plus" aria-label="Increase quantity">+</button></div>
+        <button type="button" class="btn" id="confirm" aria-live="polite">Add to order</button>
+      </div>
+      <small>5% GST added at checkout</small>
+    </div>
   </div>
   <div id="basket">
     <div id="lines"></div>
-    <div class="estimate"><b>Menu subtotal</b><strong id="total"></strong></div>
+    <div id="bill" aria-live="polite" aria-atomic="true" hidden>
+      <div class="bill-row"><span id="subtotal-label">Subtotal</span><span id="subtotal"></span></div>
+      <div class="bill-row"><span>GST (5%)</span><span id="gst"></span></div>
+      <div class="estimate"><b id="total-label">Total</b><strong id="total"></strong></div>
+      <p id="unpriced" hidden>The cafe will confirm prices for MRP or unlisted items and the final bill.</p>
+    </div>
     <button type="button" id="browse">Browse the menu</button>
     <a class="btn whatsapp" href="https://wa.me/918960703522" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a>
     <a class="call-cafe" href="tel:+918960703522"><svg><use href="#phone"/></svg>Call +91 89607 03522</a>
