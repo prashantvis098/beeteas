@@ -60,6 +60,7 @@ h1 span{color:#ed7315}
 .intro p,.oven-copy p,.recipe p{font-size:clamp(1.1rem,min(1.5vw,2.6svh),1.65rem);letter-spacing:-.025em;line-height:1.46;margin:clamp(22px,3.6svh,45px) 0;color:#584e42}
 .intro .btn{box-shadow:0 7px 18px -10px #cc6e1280}
 .warmup,.sketch,.layers{height:100svh}
+.sketch,.recipe,.note{opacity:0}
 #dough,#shadow,.scribble,.rays,.dust{position:absolute}
 #dough{width:var(--ball);height:auto;top:var(--y);left:var(--x);translate:-50% -50%;transform:rotate(-15deg);will-change:transform}
 #shadow{top:var(--base);left:var(--x);width:calc(var(--ball) * 1.32);height:calc(var(--ball) * .22);background:radial-gradient(ellipse closest-side,#4a250cce 0%,#51240782 36%,#6e3f182b 68%,transparent);translate:-45% -50%;opacity:.56}
@@ -516,4 +517,210 @@ footer .agency:hover{color:var(--spice)}
  .review-bottom{gap:23px}
  .review-links{gap:18px;font-size:.93rem}
  .review-links .btn{font-size:1rem}
+}
+
+/* Menu and cart share the same controls at all screen sizes. */
+.order[data-count]{position:relative}
+.order[data-count]::after{
+ content:attr(data-count);position:absolute;right:-4px;top:-5px;display:grid;place-items:center;
+ min-width:1.8em;height:1.8em;padding:0 .32em;box-sizing:border-box;
+ background:var(--honey);border:2px solid var(--cream);border-radius:30px;
+ color:var(--ink);font-size:.81em;line-height:1;font-weight:700
+}
+.items .label{min-width:0;overflow-wrap:anywhere}
+.dish-actions{flex:0 0 119px;width:119px;scroll-margin-block:10px 108px}
+.cart-add,.menu-count{
+ width:100%;border-radius:13px;min-height:44px;line-height:1.15;display:flex;align-items:center;
+ justify-content:center;font-weight:700;font-size:.97rem;letter-spacing:-.025em;color:var(--ink)
+}
+.cart-add{
+ background:#fff0d3;color:#85310b;border:1px solid #e7a33c;
+ transition:background .15s ease,transform .15s ease
+}
+.cart-add:active,.menu-count button:active{transform:scale(.95)}
+.menu-count{justify-content:space-between;background:var(--honey);font-variant-numeric:tabular-nums}
+.menu-count button{display:grid;place-items:center;min-width:39px;min-height:44px;font:400 22px/1 Arial;border-radius:12px}
+.menu-count button.review-variants{padding:0 0 0 7px;flex:1;font:700 .84rem/1 DM,Arial,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.menu-count button:disabled,#confirm:disabled{cursor:default;opacity:.56}
+.items .customise{font-size:.84rem;text-underline-offset:3px;text-decoration:underline;text-decoration-color:#b551255a}
+#cart-feedback{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
+#cart-empty{font-size:1.06rem;margin:.45em 0}
+.cart-dock{
+ position:sticky;bottom:0;z-index:10;padding:13px 0 max(14px,env(safe-area-inset-bottom));
+ background:linear-gradient(to bottom,transparent,var(--cream) 26%);pointer-events:none
+}
+#view-cart{
+ background:var(--ink);color:var(--cream);width:100%;padding:12px 13px 12px 21px;
+ display:flex;align-items:center;text-align:left;gap:16px;pointer-events:auto;
+ border-radius:21px;box-shadow:0 7px 21px #50250024,0 1px 4px #5025000a;isolation:isolate
+}
+#view-cart .bag-icon{width:29px;height:29px;color:#ffbd56}
+.cart-info{display:flex;flex-direction:column;min-width:0;line-height:1.32;gap:1px;flex:1}
+#mini-price{font-size:1.23rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#mini-count{color:#f3e4cc;font-size:.88rem}
+.cart-cta{display:flex;gap:10px;align-items:center;border-radius:99px;padding:0 21px;min-height:47px;color:var(--ink);background:var(--honey);font-size:1rem;font-weight:700;white-space:nowrap}
+.cart-cta svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.items button,.selection :is(#more,.customise){scroll-margin-bottom:116px}
+@media (hover:hover){
+ .cart-add:hover{background:var(--honey);color:var(--ink)}
+ .menu-count button:hover:enabled{background:#ffc566}
+ #view-cart:hover .cart-cta{background:#ffbd52}
+ #view-cart:hover .cart-cta svg{transform:translateX(3px)}
+}
+@media (prefers-reduced-motion:no-preference){
+ .cart-dock:not([hidden]) #view-cart{animation:cart-entry .25s cubic-bezier(.17,.7,.32,1)}
+ @keyframes cart-entry{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+}
+@media (max-width:1050px){
+ .items li{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:5px 14px}
+ .items .label{grid-column:1}
+ .dish-actions{width:112px;grid-area:1/2/3/3}
+ .items .price{grid-column:1;display:flex;flex-wrap:wrap;text-align:left;gap:3px 8px;align-items:center;white-space:normal}
+ .items .price small{margin:0}
+ .menu-count button{min-width:37px}
+ #view-cart{gap:10px;padding:11px 10px 11px 14px;border-radius:18px}
+ .cart-cta{padding:0 15px;min-height:44px;gap:7px}
+}
+@media (max-width:520px){
+ .items li{gap:6px 10px}
+ .items .label{font-size:1rem}
+ .cart-add{font-size:.92rem}
+ #view-cart{gap:8px}
+ #view-cart .bag-icon{display:none}
+ #mini-price{font-size:1.11rem}
+ #mini-count{font-size:.78rem}
+ .cart-cta{font-size:.94rem}
+ .cart-dock{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media (max-width:359px){
+ .items li{grid-template-columns:minmax(0,1fr) 102px}
+ .dish-actions{width:102px}
+ .cart-add{font-size:.88rem}
+ .menu-count button{min-width:34px}
+ .cart-cta{padding:0 11px}
+ #mini-count{font-size:.72rem}
+}
+
+/* Food artwork is one small, shared sheet so that the cart also works offline. */
+.bite-photo{display:block;aspect-ratio:1;width:100%;background-image:url(assets/quick-bites.webp);background-repeat:no-repeat;background-size:200% 200%}
+.bite-photo.cola{background-image:url(assets/thums-up.webp);background-size:contain;background-position:center}.drink-menu .bite-photo.cola{background-size:auto 94%}
+.bite-photo.dip{background-position:100% 0}
+.bite-photo.bread{background-position:0 100%}
+.bite-photo.fries{background-position:100% 100%}
+#dish-summary.with-photo{margin-top:17px;display:flex;align-items:center;gap:16px;padding:11px 14px;background:#ffedd1;border-radius:16px}
+.with-photo #detail{margin:0;font-size:.96rem}
+.with-photo .bite-photo{width:83px;flex:none}
+#base-price{display:block;color:#96350e;font-size:1.2rem;margin-bottom:2px}
+#quick-picks{container-type:inline-size;border-top:1px dashed #d7b992;border-bottom:1px dashed #d7b992;padding:10px 0 14px}
+.quick-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:6px}
+.quick-heading h3{font:700 1.17rem/1.25 Inter,Arial,sans-serif;letter-spacing:-.04em;margin:0}
+.pick-arrows{display:flex;align-items:center;gap:8px}
+.pick-arrows button{width:36px;height:36px;background:#ffe8bd;border-radius:100%;color:#573118;display:grid;place-items:center}
+.pick-arrows button:disabled{background:#f1e7d6;opacity:.54;cursor:default}
+.pick-arrows svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round}
+#pick-list{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 0}
+#pick-list::-webkit-scrollbar{display:none}
+.pick{display:flex;flex-direction:column;align-items:center;text-align:center;border-radius:16px;border:1px solid #e8cfaa;background:linear-gradient(165deg,#ffefd2,#fffdf7 56%);flex:0 0 calc((100% - 10px)/2);min-width:0;padding:10px 8px 8px;scroll-snap-align:start}
+.pick .bite-photo{width:67px;height:67px;margin:0 auto 7px}
+.pick .bite-photo.dip{transform:scale(.9)}
+.pick>b{font-size:.94rem;line-height:1.12;letter-spacing:-.025em;margin-bottom:4px;text-wrap:balance}
+.pick-price{font-weight:700;color:#8d3815;font-size:.91rem;line-height:1.25;margin-top:auto;padding-bottom:8px;font-variant-numeric:tabular-nums}
+.pick .dish-actions{width:100%;flex:0 0 auto;scroll-margin:0}
+.pick .cart-add,.pick .menu-count{min-height:38px;border-radius:11px;font-size:.91rem}
+.pick .cart-add{background:#ffa524;border-color:#ffa524;color:var(--ink)}
+.pick .menu-count{background:#ffe7c1}
+.pick .menu-count button{min-height:38px;min-width:35px}
+.pick .menu-count .review-variants{font:700 .78rem DM,Arial,sans-serif}
+.pick button:focus-visible{outline:2px solid #9c3505;outline-offset:1px}
+#basket #browse{padding-block:12px;margin:0 0 2px}
+#basket #bill:not([hidden]){margin-bottom:15px}
+#basket .cart-line{padding-block:10px}
+#basket .cart-line:first-child{padding-top:0}
+@media(hover:hover){
+ .pick .cart-add:hover,.pick-arrows button:enabled:hover{background:#ffba55;border-color:#ffba55}
+}
+@media(max-width:480px){
+ .pick{padding:9px 7px 7px}
+ .pick .bite-photo{width:60px;height:60px}
+ .pick>b{font-size:.89rem}
+ .pick-price{font-size:.88rem}
+ .with-photo .bite-photo{width:72px}
+ #quick-picks{padding-block:8px 11px}
+ .quick-heading{margin-bottom:6px}
+ .quick-heading h3{font-size:1.12rem}
+ .pick .menu-count button{min-width:34px}
+ .pick .menu-count .review-variants{padding-left:2px}
+}
+
+/* Size the shelf against the inside of the cart, including any scrollbar. */
+@container (min-width:338px) {
+ .pick{flex-basis:calc((100% - 20px)/3);padding:7px 6px 6px}
+ .pick .menu-count button{min-width:32px}
+ .pick .menu-count .review-variants{padding:0;font-size:.75rem}
+ .pick .bite-photo{width:55px;height:55px;margin-bottom:5px}
+ .pick>b{font-size:.875rem}
+ .pick-price{font-size:.85rem;padding-bottom:6px}
+}
+@container (min-width:450px) {
+ .pick{flex-basis:calc((100% - 30px)/4)}
+ .pick-arrows{display:none}
+ .quick-heading{margin-block:3px 10px}
+}
+
+/* Separate, keyboard-accessible price choices in the menu and the cart. */
+.items li.drink-menu{
+ display:grid;grid-template-columns:58px minmax(0,1fr) minmax(144px,168px) 119px;
+ gap:12px;align-items:center
+}
+.drink-menu .bite-photo{width:58px;border-radius:15px;background-color:#ffebc9}
+.items .drink-menu .label{grid-column:auto}
+.drink-menu .dish-actions{grid-area:auto}
+.drink-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.drink-prices label{position:relative;display:block;cursor:pointer;min-width:0}
+.drink-prices input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.drink-prices b{
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ font:700 1rem/1 DM,Arial,sans-serif;letter-spacing:-.02em;
+ border:1px solid #d5ba98;border-radius:12px;background:#fffdf9;color:#70320e;
+ transition:background .16s,color .16s,border-color .16s
+}
+.drink-menu .drink-prices b:before{
+ content:"";width:12px;height:12px;border:1.5px solid #ae8559;
+ border-radius:50%;margin-right:6px;box-sizing:border-box
+}
+.drink-prices input:checked+b{background:#341f12;color:#fff8e9;border-color:#341f12}
+.drink-menu input:checked+b:before{border-color:#ffbc4c;box-shadow:inset 0 0 0 2px #341f12;background:#ffbc4c}
+.drink-prices input:focus-visible+b{outline:2px solid #d76810;outline-offset:2px}
+.drink-actions .cart-add:enabled{background:var(--honey);color:var(--ink);border-color:var(--honey)}
+.drink-actions .cart-add:disabled{background:#f0e7d9;color:#766752;border-color:#e8ddcc;cursor:default}
+.pick .drink-prices{width:100%;gap:4px;margin:auto 0 6px}
+.pick .drink-prices b{border-radius:9px;font-size:.82rem;min-height:35px}
+@media(hover:hover){
+ .drink-prices input:not(:checked):hover+b{border-color:#c45a10;background:#ffebc9}
+ .drink-actions .cart-add:enabled:hover{background:#ffb841}
+}
+@media(max-width:660px){
+ .items li.drink-menu{grid-template-columns:minmax(0,1fr) 112px;gap:10px;position:relative}
+ .items .drink-menu .label{grid-column:1/-1;padding-left:62px;min-height:48px;display:flex;flex-direction:column;justify-content:center}
+ .drink-menu .bite-photo{position:absolute;top:15px;left:0;width:48px;border-radius:12px}
+ .drink-menu .dish-actions{width:100%}
+}
+@media(max-width:359px){
+ .items li.drink-menu{grid-template-columns:minmax(0,1fr) 101px;gap:9px}
+ .drink-menu .drink-prices{gap:5px}
+ .drink-menu .drink-prices b{font-size:.9rem}
+ .drink-menu .drink-prices b:before{width:10px;height:10px;margin-right:3px}
+}
+@media(prefers-reduced-motion:reduce){.drink-prices b{transition:none}}
+
+/* A quote separates prepared items from tax-inclusive packaged items. */
+#basket .bill-row{gap:8px;line-height:1.35;padding-block:5px}
+#basket .bill-row span:last-child{font-weight:700;white-space:nowrap;text-align:right;color:#3b2b20}
+.pick .bite-photo.cola{width:52px;height:52px}
+.estimate{gap:10px;flex-wrap:wrap}
+#mini-price{line-height:1.25;overflow-wrap:anywhere}
+@media (max-width:480px){
+  #basket .bill-row{font-size:.92rem}
+  .estimate strong{font-size:1.11rem}
+  .pick .bite-photo.cola{width:46px;height:46px}
 }

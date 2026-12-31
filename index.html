@@ -3,16 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script data-story-boot>
+// Keep a story click made while the deferred script is still loading.
+(() => {
+  let pending;
+  function remember(e) {
+    const button = e.target.closest('.controls button');
+    if (button && !button.onclick) pending = button;
+  }
+  document.addEventListener('click', remember, true);
+  document.addEventListener('DOMContentLoaded', () => {
+    document.removeEventListener('click', remember, true);
+    if (pending && window.scrollY === 0 && pending.onclick) pending.click();
+  }, {once:true});
+})();
+</script>
 <meta name="theme-color" content="#fff8ec">
 <title>Bee Tea’s Cafe • Panki, Kanpur</title>
 <meta name="description" content="Scroll through the making of a mozzarella pizza, explore pizzas, pasta and cold coffee at Bee Tea’s Cafe, and find us at Kesa Chauraha in Panki, Kanpur.">
-<meta name="robots" content="noindex">
 <link rel="icon" href="assets/bee-teas.jpg">
 <link rel="preload" href="assets/title.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/ball.webp" as="image">
 <link rel="stylesheet" href="site.css">
 <link rel="preload" href="assets/flourish.woff" as="font" type="font/woff" crossorigin>
 <script src="site.js" defer></script>
+<noscript><style>
+#home{height:auto}.stage{position:relative}.controls,.find,.items,#more,.actions,.start-order,.review-controls{display:none!important}
+.stage .warmup{display:none}.stage #baked{left:var(--x);top:var(--y);width:var(--ball);opacity:1}#edge{display:none}
+.guest-notes{display:flex;overflow-x:auto}.guest-notes figure{flex:0 0 90%}
+</style></noscript>
 </head>
 <body>
 <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -116,9 +135,17 @@
       <div class="list-head"><span id="summary" role="status"></span><a href="assets/Bee-Teas-Menu.pdf" download="Bee-Teas-Menu.pdf">Download menu (PDF)</a></div>
       <ul class="items" aria-label="Menu items"></ul>
       <button type="button" id="more">Show more</button>
-      <p class="hint">5% GST is added to the bill. Delivery apps may charge different prices and fees.</p>
-      <div class="menu-actions"><button class="btn start-order" data-order type="button"><svg aria-hidden="true"><use href="#bag"/></svg><span>Order now</span></button>
+      <p class="hint">5% GST applies to food and café-made drinks. Delivery app prices may vary.</p>
+      <div class="menu-actions"><noscript><a class="btn" href="https://wa.me/918960703522">WhatsApp</a></noscript><button class="btn start-order" data-order type="button"><svg aria-hidden="true"><use href="#bag"/></svg><span>Order now</span></button>
       <a class="phone" href="tel:+918960703522"><svg><use href="#phone"/></svg>Call to order</a></div>
+      <div class="cart-dock" hidden>
+        <button id="view-cart" type="button" aria-haspopup="dialog" aria-controls="order">
+          <svg aria-hidden="true" class="bag-icon"><use href="#bag"/></svg>
+          <span class="cart-info"><strong id="mini-price"></strong><span id="mini-count"></span></span>
+          <span class="cart-cta">View cart<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
+        </button>
+      </div>
+      <span id="cart-feedback" role="status" aria-atomic="true"></span>
     </div>
   </section>
   <section id="reviews" aria-label="Guest reviews" aria-roledescription="carousel">
@@ -170,7 +197,7 @@
       <div><h2>Visit <em>us.</em></h2><p>Bee Tea’s Cafe</p><address>Kesa Chauraha, 100 H, Shatabdi Nagar Road,<br>Ratanpur Colony, Panki, Kanpur 208020</address><div class="social"><a href="https://www.instagram.com/beeteascafe/" target="_blank" rel="noopener noreferrer">@beeteascafe</a><a href="mailto:beeteascafe@gmail.com">beeteascafe@gmail.com</a></div></div>
       <div class="visit-links">
         <p>Open every day</p>
-        <div>11:30 am – 11:00 pm</div>
+        <div>11:00 am – 11:00 pm</div>
         <div class="visit-actions">
           <a class="btn" href="https://maps.app.goo.gl/jGEiFJMFCainCCFLA?g_st=ic" target="_blank" rel="noopener noreferrer"><svg><use href="#pin"/></svg>Get directions</a>
           <a href="https://wa.me/918960703522?text=Hi%20Bee%20Tea%27s%20Cafe%2C%20I%27d%20like%20to%20order." class="phone" target="_blank" rel="noopener noreferrer">WhatsApp</a>
@@ -183,14 +210,17 @@
 <footer><div class="wrap"><a class="identity" href="#home" aria-label="Bee Tea’s Cafe home"><img src="assets/bee-teas.jpg" width="225" height="225" alt="Bee Tea’s Cafe"></a><span>Design concept by <a class="agency" href="https://www.upfigure.in/" target="_blank" rel="noopener noreferrer">UPFIGURE</a>. Food visuals are illustrative.</span><a href="#home">Back to top</a></div></footer>
 <dialog id="order" aria-labelledby="order-title">
   <div class="order-head">
-    <h2 id="order-title"><span id="dish" hidden></span><span id="basket-title">Your <em>order.</em></span></h2>
+    <h2 id="order-title"><span id="dish" hidden></span><span id="basket-title">Your <em>cart.</em></span></h2>
     <button type="button" id="dismiss" aria-label="Close order">×</button>
   </div>
   <div id="choose" hidden>
     <div class="choice-scroll" tabindex="0" role="region" aria-label="Customise your order">
-      <p id="detail"></p>
+      <div id="dish-summary">
+        <span class="bite-photo" id="choice-photo" aria-hidden="true" hidden></span>
+        <div><b id="base-price" hidden></b><p id="detail"></p></div>
+      </div>
       <fieldset id="variants" class="options"></fieldset>
-      <div id="pizza-options" hidden>
+      <div id="dish-options" hidden>
         <fieldset id="extras" class="options"></fieldset>
         <fieldset id="toppings" class="options"></fieldset>
       </div>
@@ -198,20 +228,30 @@
     <div class="choice-foot">
       <div class="quantity">
         <div class="counter" role="group" aria-label="Quantity"><button type="button" id="less" aria-label="Decrease quantity">−</button><b id="qty">1</b><button type="button" id="plus" aria-label="Increase quantity">+</button></div>
-        <button type="button" class="btn" id="confirm" aria-live="polite">Add to order</button>
+        <button type="button" class="btn" id="confirm" aria-live="polite">Add to cart</button>
       </div>
-      <small>5% GST added at checkout</small>
+      <small id="choice-tax">5% GST added at checkout</small>
     </div>
   </div>
   <div id="basket">
+    <p id="cart-empty" hidden>Your cart is empty.</p>
     <div id="lines"></div>
-    <div id="bill" aria-live="polite" aria-atomic="true" hidden>
-      <div class="bill-row"><span id="subtotal-label">Subtotal</span><span id="subtotal"></span></div>
-      <div class="bill-row"><span>GST (5%)</span><span id="gst"></span></div>
-      <div class="estimate"><b id="total-label">Total</b><strong id="total"></strong></div>
-      <p id="unpriced" hidden>The cafe will confirm prices for MRP or unlisted items and the final bill.</p>
-    </div>
     <button type="button" id="browse">Browse the menu</button>
+    <section id="quick-picks" aria-labelledby="quick-title" hidden>
+      <div class="quick-heading">
+        <h3 id="quick-title">Quick add-ons</h3>
+        <div class="pick-arrows">
+          <button id="pick-back" type="button" aria-controls="pick-list" aria-label="Previous add-ons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button id="pick-next" type="button" aria-controls="pick-list" aria-label="More add-ons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <ul id="pick-list" aria-label="Add-ons"></ul>
+    </section>
+    <div id="bill" aria-live="polite" aria-atomic="true" hidden>
+      <div id="bill-rows"></div>
+      <div class="estimate"><b id="total-label">Total</b><strong id="total"></strong></div>
+      <p id="unpriced" hidden></p>
+    </div>
     <form id="delivery" action="https://wa.me/918960703522" method="get" target="_blank" rel="noopener noreferrer">
       <div class="customer-field">
         <label for="customer-name">Your name</label>
